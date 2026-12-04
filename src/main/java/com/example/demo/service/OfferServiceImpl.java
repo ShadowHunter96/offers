@@ -27,9 +27,10 @@ public class OfferServiceImpl implements OfferService {
     private final OfferRepository offerRepository;
     private final OfferNumberGenerator offerNumberGenerator;
 
-    public OfferServiceImpl(OfferRepository offerRepository) {
+    public OfferServiceImpl(OfferRepository offerRepository,
+                            OfferNumberGenerator offerNumberGenerator) {
         this.offerRepository = offerRepository;
-        this.offerNumberGenerator = new OfferNumberGenerator();
+        this.offerNumberGenerator = offerNumberGenerator;
     }
 
     @Override

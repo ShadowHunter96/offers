@@ -7,9 +7,12 @@ package com.example.demo.service;
  */
 
 
+import org.springframework.stereotype.Component;
+
 import java.time.Year;
 import java.util.concurrent.atomic.AtomicLong;
 
+@Component
 public class OfferNumberGenerator {
 
     private static final String PREFIX = "OFF";

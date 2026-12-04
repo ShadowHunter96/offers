@@ -32,6 +32,9 @@ class OfferServiceImplTest {
     @Mock
     private OfferRepository offerRepository;
 
+    @Mock
+    private OfferNumberGenerator offerNumberGenerator;
+
     private Offer testOffer;
     private OfferDto testOfferDto;
     private UUID testOfferId;
@@ -39,7 +42,7 @@ class OfferServiceImplTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        offerService = new OfferServiceImpl(offerRepository);
+        offerService = new OfferServiceImpl(offerRepository, offerNumberGenerator);
 
         testOfferId = UUID.randomUUID();
         testOffer = new Offer();
@@ -67,6 +70,7 @@ class OfferServiceImplTest {
     @Test
     @DisplayName("create() should create new offer with DRAFT status")
     void testCreate() {
+        when(offerNumberGenerator.next()).thenReturn("OFF-2026-0042");
         when(offerRepository.save(any(Offer.class))).thenReturn(testOffer);
 
         OfferDto result = offerService.create(testOfferDto);
@@ -78,7 +82,10 @@ class OfferServiceImplTest {
         assertEquals(OfferStatus.DRAFT, result.getStatus());
         assertNotNull(result.getId());
 
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        verify(offerNumberGenerator, times(1)).next();
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                "OFF-2026-0042".equals(saved.getOfferNumber())
+                        && saved.getStatus() == OfferStatus.DRAFT));
     }
 
     @Test
