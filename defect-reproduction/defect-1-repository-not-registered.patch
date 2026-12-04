@@ -1,0 +1,28 @@
+diff --git a/src/main/java/com/example/demo/repository/EmployeeRepository.java b/src/main/java/com/example/demo/repository/EmployeeRepository.java
+index d769d47..f0027a8 100644
+--- a/src/main/java/com/example/demo/repository/EmployeeRepository.java
++++ b/src/main/java/com/example/demo/repository/EmployeeRepository.java
+@@ -12,6 +12,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
+ import java.util.Optional;
+ import java.util.UUID;
+ 
++// DEFECT 1 (reproduction): the interface is not registered as a Spring Data JPA repository,
++// so no implementation is created and the application context cannot start.
++@org.springframework.data.repository.NoRepositoryBean
+ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
+ 
+     Optional<Employee> findByFirstName(String firstName);
+diff --git a/src/main/java/com/example/demo/repository/OfferRepository.java b/src/main/java/com/example/demo/repository/OfferRepository.java
+index f1df4be..17940e1 100644
+--- a/src/main/java/com/example/demo/repository/OfferRepository.java
++++ b/src/main/java/com/example/demo/repository/OfferRepository.java
+@@ -11,6 +11,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
+ import java.util.Optional;
+ import java.util.UUID;
+ 
++// DEFECT 1 (reproduction): the interface is not registered as a Spring Data JPA repository,
++// so no implementation is created and the application context cannot start.
++@org.springframework.data.repository.NoRepositoryBean
+ public interface OfferRepository extends JpaRepository<Offer, UUID> {
+ 
+     Optional<Offer> findByOfferNumber(String offerNumber);

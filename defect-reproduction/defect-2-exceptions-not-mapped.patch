@@ -1,0 +1,23 @@
+diff --git a/src/main/java/com/example/demo/exception/ApiExceptionHandler.java b/src/main/java/com/example/demo/exception/ApiExceptionHandler.java
+index 23633ca..51c9564 100644
+--- a/src/main/java/com/example/demo/exception/ApiExceptionHandler.java
++++ b/src/main/java/com/example/demo/exception/ApiExceptionHandler.java
+@@ -21,7 +21,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+ 
+     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+ 
+-    @ExceptionHandler(ApiException.class)
++    // DEFECT 2 (reproduction): application exceptions are not mapped to HTTP statuses
++    // @ExceptionHandler(ApiException.class)
+     public ResponseEntity<Object> handleApiException(ApiException exception, WebRequest request) {
+         HttpStatus status = switch (exception.getCode()) {
+             case RESOURCE_NOT_FOUND -> HttpStatus.NOT_FOUND;
+@@ -35,7 +36,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+                 List.of(new ApiError(exception.getScope(), exception.getMessage(), exception.getCode())));
+     }
+ 
+-    @ExceptionHandler(BusinessRuleViolationException.class)
++    // @ExceptionHandler(BusinessRuleViolationException.class)
+     public ResponseEntity<Object> handleBusinessRule(BusinessRuleViolationException exception,
+                                                        WebRequest request) {
+         return response(HttpStatus.CONFLICT, new HttpHeaders(), request,

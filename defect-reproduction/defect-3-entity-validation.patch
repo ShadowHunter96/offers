@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/example/demo/entity/Offer.java b/src/main/java/com/example/demo/entity/Offer.java
+index 6d6c342..9657ebf 100644
+--- a/src/main/java/com/example/demo/entity/Offer.java
++++ b/src/main/java/com/example/demo/entity/Offer.java
+@@ -64,6 +64,8 @@ public class Offer {
+     // No @FutureOrPresent here: the rule applies to client input (OfferDto) only.
+     // On the entity it would be re-checked on every UPDATE and block state
+     // transitions (cancel/reject/...) of offers whose validity has already expired.
++    // DEFECT 3 (reproduction): validity is re-validated on every UPDATE of the entity
++    @jakarta.validation.constraints.FutureOrPresent
+     @Column
+     private LocalDate validUntil;
+ 
