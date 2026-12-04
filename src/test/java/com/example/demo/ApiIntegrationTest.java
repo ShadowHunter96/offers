@@ -85,11 +85,13 @@ class ApiIntegrationTest {
     @Test
     void deactivatesEmployeeWithoutDeletingRecord() {
         String employeeId = createEmployee().jsonPath().getString("id");
-        request().delete("/api/employees/" + employeeId).then().statusCode(204)
-                .body(is(emptyString()));
+        request().post("/api/employees/" + employeeId + "/deactivate").then().statusCode(200)
+                .body("id", equalTo(employeeId))
+                .body("active", equalTo(false));
         var saved = employeeRepository.findById(UUID.fromString(employeeId)).orElseThrow();
         assertFalse(saved.isActive());
-        request().delete("/api/employees/" + employeeId).then().statusCode(204);
+        request().post("/api/employees/" + employeeId + "/deactivate").then().statusCode(200)
+                .body("active", equalTo(false));
     }
 
     @Test

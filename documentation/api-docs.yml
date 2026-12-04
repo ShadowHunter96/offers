@@ -88,7 +88,8 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/EmployeeDto"
-    delete:
+  /api/employees/{employeeId}/deactivate:
+    post:
       tags:
       - employee-controller
       operationId: deactivateEmployee
@@ -100,8 +101,12 @@ paths:
           type: string
           format: uuid
       responses:
-        "204":
-          description: No Content
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EmployeeDto"
   /api/offers:
     get:
       tags:

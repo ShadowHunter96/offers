@@ -127,7 +127,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public void deactivate(UUID employeeId) {
+    public EmployeeDto deactivate(UUID employeeId) {
         if (employeeId == null) {
             throw new IllegalArgumentException("Employee ID cannot be null");
         }
@@ -137,8 +137,9 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (employee.isActive()) {
             employee.setActive(false);
-            employeeRepository.save(employee);
+            employee = employeeRepository.save(employee);
         }
+        return EmployeeMapper.toDto(employee);
     }
 
     /**

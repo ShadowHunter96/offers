@@ -338,10 +338,12 @@ class EmployeeServiceImplTest {
     void testDeactivateActiveEmployee() {
         testEmployee.setActive(true);
         when(employeeRepository.findById(testEmployeeId)).thenReturn(Optional.of(testEmployee));
+        when(employeeRepository.save(testEmployee)).thenReturn(testEmployee);
 
-        employeeService.deactivate(testEmployeeId);
+        EmployeeDto result = employeeService.deactivate(testEmployeeId);
 
-        verify(employeeRepository, times(1)).save(testEmployee);
+        assertFalse(result.getActive());
+        verify(employeeRepository, times(1)).save(argThat(saved -> !saved.isActive()));
     }
 
     @Test
@@ -350,8 +352,9 @@ class EmployeeServiceImplTest {
         testEmployee.setActive(false);
         when(employeeRepository.findById(testEmployeeId)).thenReturn(Optional.of(testEmployee));
 
-        employeeService.deactivate(testEmployeeId);
+        EmployeeDto result = employeeService.deactivate(testEmployeeId);
 
+        assertFalse(result.getActive());
         verify(employeeRepository, never()).save(any());
     }
 

@@ -31,6 +31,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.collectionVariables.unset('offerId');",
                   "const d = new Date(); d.setDate(d.getDate() + 30);",
                   "pm.collectionVariables.set('validUntil', d.toISOString().substring(0, 10));",
                   "pm.collectionVariables.set('customerId', pm.variables.replaceIn('{{$guid}}'));"
@@ -51,7 +52,9 @@
                   "});",
                   "pm.test('New offer is in DRAFT status', () => pm.expect(body.status).to.eql('DRAFT'));",
                   "pm.test('Response time is below 1000 ms', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
-                  "pm.collectionVariables.set('offerId', body.id);"
+                  "if (pm.response.code === 201 && body.id) {",
+                  "    pm.collectionVariables.set('offerId', body.id);",
+                  "}"
                 ]
               }
             }
@@ -317,7 +320,8 @@
                 "api",
                 "offers"
               ]
-            }
+            },
+            "description": "dependsOn: offerId"
           }
         },
         {
@@ -557,13 +561,14 @@
       "name": "Employees",
       "item": [
         {
-          "name": "13 Create employee (201)",
+          "name": "15 Create employee (201)",
           "event": [
             {
               "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "pm.collectionVariables.unset('employeeId');",
                   "pm.collectionVariables.set('employeeEmail', 'postman.' + Date.now() + '@example.com');"
                 ]
               }
@@ -579,7 +584,9 @@
                   "  pm.expect(body.id).to.be.a('string');",
                   "  pm.expect(body.active).to.eql(true);",
                   "});",
-                  "pm.collectionVariables.set('employeeId', body.id);"
+                  "if (pm.response.code === 201 && body.id) {",
+                  "    pm.collectionVariables.set('employeeId', body.id);",
+                  "}"
                 ]
               }
             }
@@ -609,7 +616,7 @@
           }
         },
         {
-          "name": "14 Create employee with duplicate e-mail (409)",
+          "name": "16 Create employee with duplicate e-mail (409)",
           "event": [
             {
               "listen": "test",
@@ -647,11 +654,12 @@
                 "api",
                 "employees"
               ]
-            }
+            },
+            "description": "dependsOn: employeeId"
           }
         },
         {
-          "name": "15 Get employee by id (200)",
+          "name": "17 Get employee by id (200)",
           "event": [
             {
               "listen": "test",
@@ -682,7 +690,7 @@
           }
         },
         {
-          "name": "16 Create employee with invalid e-mail (400)",
+          "name": "18 Create employee with invalid e-mail (400)",
           "event": [
             {
               "listen": "test",
@@ -720,37 +728,7 @@
           }
         },
         {
-          "name": "17 Deactivate employee (204)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 204 No Content', () => pm.response.to.have.status(204));",
-                  "pm.test('Body is empty', () => pm.expect(pm.response.text()).to.eql(''));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/employees/{{employeeId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "employees",
-                "{{employeeId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "18 Deactivated employee is still readable, active=false (200)",
+          "name": "19 Deactivate employee (200, active=false)",
           "event": [
             {
               "listen": "test",
@@ -758,7 +736,42 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Employee is inactive (soft delete)', () => pm.expect(pm.response.json().active).to.eql(false));"
+                  "const body = pm.response.json();",
+                  "pm.test('Returned employee is inactive', () => {",
+                  "  pm.expect(body.id).to.eql(pm.collectionVariables.get('employeeId'));",
+                  "  pm.expect(body.active).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/employees/{{employeeId}}/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "{{employeeId}}",
+                "deactivate"
+              ]
+            }
+          }
+        },
+        {
+          "name": "20 Deactivated employee is still readable, active=false (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Record still exists and is inactive', () => pm.expect(pm.response.json().active).to.eql(false));"
                 ]
               }
             }
@@ -797,5 +810,29 @@
         "type": "string"
       }
     ]
-  }
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Dependency guard: a request that needs an id created earlier in the run is skipped",
+          "// when that id is missing, i.e. when the request that should have created it failed.",
+          "// The run then reports one real failure instead of a cascade of misleading failures.",
+          "// Dependencies are taken from the URL ({{offerId}}, {{employeeId}}) and from an optional",
+          "// 'dependsOn: ...' line in the request description.",
+          "const url = pm.request.url.toString();",
+          "const declared = ((pm.request.description && pm.request.description.toString()) || '').match(/dependsOn:\\s*([\\w,\\s]+)/);",
+          "const deps = ['offerId', 'employeeId'].filter(v =>",
+          "    url.includes('{{' + v + '}}') || (declared && declared[1].split(',').map(s => s.trim()).includes(v)));",
+          "const missing = deps.filter(v => !pm.collectionVariables.get(v));",
+          "if (missing.length) {",
+          "    console.warn('SKIPPED \"' + pm.info.requestName + '\": missing ' + missing.join(', ') + ' (the request that creates it failed)');",
+          "    pm.execution.skipRequest();",
+          "}"
+        ]
+      }
+    }
+  ]
 }

@@ -77,13 +77,26 @@ class EmployeeControllerWebMvcTest {
     }
 
     @Test
-    @DisplayName("DELETE /api/employees/{id} returns 204 without body")
-    void deactivateReturns204() throws Exception {
+    @DisplayName("POST /api/employees/{id}/deactivate returns 200 with inactive employee")
+    void deactivateReturns200WithInactiveEmployee() throws Exception {
         UUID id = UUID.randomUUID();
+        EmployeeDto deactivated = new EmployeeDto();
+        deactivated.setId(id);
+        deactivated.setActive(false);
+        when(employeeService.deactivate(id)).thenReturn(deactivated);
 
-        mvc.perform(delete("/api/employees/{id}", id).with(MANAGER))
-                .andExpect(status().isNoContent())
-                .andExpect(content().string(""));
+        mvc.perform(post("/api/employees/{id}/deactivate", id).with(MANAGER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id.toString()))
+                .andExpect(jsonPath("$.active").value(false));
         verify(employeeService).deactivate(id);
+    }
+
+    @Test
+    @DisplayName("DELETE on an employee is not supported (405), deactivation is an explicit action")
+    void deleteEmployeeIsNotSupported() throws Exception {
+        mvc.perform(delete("/api/employees/{id}", UUID.randomUUID()).with(MANAGER))
+                .andExpect(status().isMethodNotAllowed());
+        verifyNoInteractions(employeeService);
     }
 }

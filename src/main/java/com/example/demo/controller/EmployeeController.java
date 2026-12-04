@@ -74,11 +74,14 @@ public class EmployeeController {
     }
 
     /**
-     * Deactivates an employee (soft delete).
+     * Deactivates an employee. The record is kept with active = false and the
+     * updated representation is returned; repeating the call has no further effect.
+     * Deactivation changes the state of an existing resource, so it is modelled as
+     * an action (like the offer transitions) rather than DELETE, which would imply
+     * that the resource no longer exists.
      */
-    @DeleteMapping("/{employeeId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deactivateEmployee(@PathVariable UUID employeeId) {
-        employeeService.deactivate(employeeId);
+    @PostMapping("/{employeeId}/deactivate")
+    public EmployeeDto deactivateEmployee(@PathVariable UUID employeeId) {
+        return employeeService.deactivate(employeeId);
     }
 }

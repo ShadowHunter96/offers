@@ -301,7 +301,9 @@ class OfferServiceImplTest {
         OfferDto result = offerService.submit(testOfferId);
 
         assertNotNull(result);
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        assertEquals(OfferStatus.SUBMITTED, result.getStatus());
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                saved.getStatus() == OfferStatus.SUBMITTED));
     }
 
     @Test
@@ -337,7 +339,9 @@ class OfferServiceImplTest {
         OfferDto result = offerService.accept(testOfferId);
 
         assertNotNull(result);
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        assertEquals(OfferStatus.ACCEPTED, result.getStatus());
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                saved.getStatus() == OfferStatus.ACCEPTED));
     }
 
     @Test
@@ -373,7 +377,9 @@ class OfferServiceImplTest {
         OfferDto result = offerService.reject(testOfferId);
 
         assertNotNull(result);
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        assertEquals(OfferStatus.REJECTED, result.getStatus());
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                saved.getStatus() == OfferStatus.REJECTED));
     }
 
     @Test
@@ -409,7 +415,9 @@ class OfferServiceImplTest {
         OfferDto result = offerService.cancel(testOfferId);
 
         assertNotNull(result);
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        assertEquals(OfferStatus.CANCELLED, result.getStatus());
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                saved.getStatus() == OfferStatus.CANCELLED));
     }
 
     @Test
@@ -422,7 +430,9 @@ class OfferServiceImplTest {
         OfferDto result = offerService.cancel(testOfferId);
 
         assertNotNull(result);
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        assertEquals(OfferStatus.CANCELLED, result.getStatus());
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                saved.getStatus() == OfferStatus.CANCELLED));
     }
 
     @Test
@@ -435,7 +445,9 @@ class OfferServiceImplTest {
         OfferDto result = offerService.cancel(testOfferId);
 
         assertNotNull(result);
-        verify(offerRepository, times(1)).save(any(Offer.class));
+        assertEquals(OfferStatus.CANCELLED, result.getStatus());
+        verify(offerRepository, times(1)).save(argThat(saved ->
+                saved.getStatus() == OfferStatus.CANCELLED));
     }
 
     @Test

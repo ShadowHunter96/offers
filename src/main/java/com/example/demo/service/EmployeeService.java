@@ -24,6 +24,6 @@ public interface EmployeeService {
 
     List<EmployeeDto> listAll();
 
-    void deactivate(UUID employeeId);
+    EmployeeDto deactivate(UUID employeeId);
 }
 
