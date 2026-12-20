@@ -109,18 +109,20 @@ class OfferControllerWebMvcTest {
     }
 
     @Test
-    @DisplayName("unsupported HTTP method returns 405")
+    @DisplayName("unsupported HTTP method returns 405 METHOD_NOT_ALLOWED")
     void unsupportedMethodReturns405() throws Exception {
         mvc.perform(patch("/api/offers/{id}", UUID.randomUUID()).with(MANAGER)
                         .contentType(MediaType.APPLICATION_JSON).content(VALID_BODY))
-                .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.errors[0].errorCode").value("METHOD_NOT_ALLOWED"));
     }
 
     @Test
-    @DisplayName("unsupported content type returns 415")
+    @DisplayName("unsupported content type returns 415 UNSUPPORTED_MEDIA_TYPE")
     void unsupportedMediaTypeReturns415() throws Exception {
         mvc.perform(post("/api/offers").with(MANAGER).contentType(MediaType.TEXT_PLAIN).content("offer"))
-                .andExpect(status().isUnsupportedMediaType());
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.errors[0].errorCode").value("UNSUPPORTED_MEDIA_TYPE"));
         verifyNoInteractions(offerService);
     }
 

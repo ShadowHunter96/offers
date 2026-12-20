@@ -96,7 +96,8 @@ class EmployeeControllerWebMvcTest {
     @DisplayName("DELETE on an employee is not supported (405), deactivation is an explicit action")
     void deleteEmployeeIsNotSupported() throws Exception {
         mvc.perform(delete("/api/employees/{id}", UUID.randomUUID()).with(MANAGER))
-                .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.errors[0].errorCode").value("METHOD_NOT_ALLOWED"));
         verifyNoInteractions(employeeService);
     }
 }

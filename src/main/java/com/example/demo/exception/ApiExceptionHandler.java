@@ -30,6 +30,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
             case AUTHENTICATION_REQUIRED -> HttpStatus.UNAUTHORIZED;
             case ACCESS_DENIED -> HttpStatus.FORBIDDEN;
+            case METHOD_NOT_ALLOWED -> HttpStatus.METHOD_NOT_ALLOWED;
+            case UNSUPPORTED_MEDIA_TYPE -> HttpStatus.UNSUPPORTED_MEDIA_TYPE;
         };
         return response(status, new HttpHeaders(), request,
                 List.of(new ApiError(exception.getScope(), exception.getMessage(), exception.getCode())));
@@ -90,7 +92,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                                                                WebRequest request) {
         HttpStatus knownStatus = HttpStatus.resolve(status.value());
         String message = knownStatus == null ? "Request failed" : knownStatus.getReasonPhrase();
-        ErrorCode code = status.value() == 404 ? ErrorCode.RESOURCE_NOT_FOUND : ErrorCode.FIELD_INVALID;
+        ErrorCode code = switch (status.value()) {
+            case 404 -> ErrorCode.RESOURCE_NOT_FOUND;
+            case 405 -> ErrorCode.METHOD_NOT_ALLOWED;
+            case 415 -> ErrorCode.UNSUPPORTED_MEDIA_TYPE;
+            default -> ErrorCode.FIELD_INVALID;
+        };
         return response(status, headers, request, List.of(new ApiError("request", message, code)));
     }
 
